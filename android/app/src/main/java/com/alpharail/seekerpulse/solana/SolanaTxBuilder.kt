@@ -1,15 +1,16 @@
 package com.alpharail.seekerpulse.solana
 
+import com.alpharail.seekerpulse.risk.RiskScorer
 import java.io.ByteArrayOutputStream
 
 object SolanaTxBuilder {
     const val MEMO_PROGRAM_ID = "MemoSq4gqABAXKb96qnH8TysNcWxMyWCqXgDLGmfcHr"
-    const val SGT_COLLECTION_HINT = "GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4yc8f9mod"
+    const val SGT_COLLECTION_HINT = "GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te"
     const val SKR_MINT_MAINNET = "SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3"
 
     fun buildMemoPayload(riskScore: Int, symbol: String, mintAddress: String): String {
-        val safeSymbol = symbol.trim().replace("|", "/").take(16).ifEmpty { "TOKEN" }
-        val safeMint = mintAddress.trim().take(48)
+        val safeSymbol = RiskScorer.sanitizeDisplayText(symbol).replace("|", "/").take(16).ifEmpty { "TOKEN" }
+        val safeMint = RiskScorer.sanitizeDisplayText(mintAddress).take(48)
         return "SeekerPulse|RISK:${riskScore.coerceIn(0, 100)}|$safeSymbol|$safeMint"
     }
 

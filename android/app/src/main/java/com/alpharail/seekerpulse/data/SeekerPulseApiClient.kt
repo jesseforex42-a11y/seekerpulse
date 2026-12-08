@@ -77,31 +77,38 @@ object PoolJsonParser {
         val rels = obj.optJSONObject("relationships")
         val baseTokenObj = obj.optJSONObject("baseToken")
 
-        val poolAddress = attrs.optString("address")
-            .ifBlank { obj.optString("poolAddress") }
-            .ifBlank { obj.optString("id").removePrefix("solana_") }
+        val poolAddress = RiskScorer.sanitizeDisplayText(
+            attrs.optString("address")
+                .ifBlank { obj.optString("poolAddress") }
+                .ifBlank { obj.optString("id").removePrefix("solana_") }
+        )
         if (poolAddress.isBlank()) return null
 
-        val pairName = attrs.optString("name")
-            .ifBlank { obj.optString("pairName") }
-            .ifBlank { "UNKNOWN / SOL" }
-        val symbol = baseTokenObj?.optString("symbol").orEmpty()
-            .ifBlank { obj.optString("symbol") }
-            .ifBlank { pairName.substringBefore("/").trim().ifBlank { "TKN" } }
+        val pairName = RiskScorer.sanitizeDisplayText(
+            attrs.optString("name")
+                .ifBlank { obj.optString("pairName") }
+        ).ifBlank { "UNKNOWN / SOL" }
+        val symbol = RiskScorer.sanitizeDisplayText(
+            baseTokenObj?.optString("symbol").orEmpty()
+                .ifBlank { obj.optString("symbol") }
+                .ifBlank { pairName.substringBefore("/") }
+        ).ifBlank { "TKN" }
 
         val rawBaseId = rels?.optJSONObject("base_token")?.optJSONObject("data")?.optString("id").orEmpty()
-        val baseMint = baseTokenObj?.optString("address").orEmpty()
-            .ifBlank { obj.optString("baseMint") }
-            .ifBlank { obj.optString("mint") }
-            .ifBlank { rawBaseId.removePrefix("solana_") }
-            .ifBlank { poolAddress }
+        val baseMint = RiskScorer.sanitizeDisplayText(
+            baseTokenObj?.optString("address").orEmpty()
+                .ifBlank { obj.optString("baseMint") }
+                .ifBlank { obj.optString("mint") }
+                .ifBlank { rawBaseId.removePrefix("solana_") }
+        ).ifBlank { poolAddress }
 
         val rawDex = rels?.optJSONObject("dex")?.optJSONObject("data")?.optString("id").orEmpty()
-        val dexName = obj.optString("dex")
-            .ifBlank { obj.optString("dexName") }
-            .ifBlank { attrs.optString("dex") }
-            .ifBlank { rawDex }
-            .ifBlank { "solana-dex" }
+        val dexName = RiskScorer.sanitizeDisplayText(
+            obj.optString("dex")
+                .ifBlank { obj.optString("dexName") }
+                .ifBlank { attrs.optString("dex") }
+                .ifBlank { rawDex }
+        ).ifBlank { "solana-dex" }
 
         val priceUsd = metrics?.optDoubleSafe("priceUsd")
             ?: attrs.optDoubleSafe("base_token_price_usd")

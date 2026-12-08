@@ -201,6 +201,13 @@ object RiskScorer {
         else -> String.format(Locale.US, "$%.0f", value)
     }
 
+    private val BIDI_CONTROL_REGEX =
+        Regex("[\u200E\u200F\u202A-\u202E\u2066-\u2069\u061C\u0000-\u001F\u007F]")
+
+    /** Strips Unicode BiDi/RTL override & C0 control characters to prevent UI text-reversal spoofing. */
+    fun sanitizeDisplayText(raw: String): String =
+        raw.replace(BIDI_CONTROL_REGEX, "").trim()
+
     fun formatPercent(pct: Double): String =
         String.format(Locale.US, "%+.1f%%", pct)
 }

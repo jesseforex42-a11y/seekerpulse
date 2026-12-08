@@ -71,4 +71,12 @@ class RiskScorerTest {
         assertEquals(0.5, spark.first(), 1e-6)
         assertEquals(1.0, spark.last(), 1e-6)
     }
+
+    @Test
+    fun `strips Unicode BiDi and RTL override spoofing characters`() {
+        val malicious = "\u202EDELTA\u202C\u200F \u2066SOL\u2069\u061C\u200E"
+        val cleaned = RiskScorer.sanitizeDisplayText(malicious)
+        assertEquals("DELTA SOL", cleaned)
+        assertEquals("DELTA Risk Inspector", "$cleaned".substringBefore(" ") + " Risk Inspector")
+    }
 }

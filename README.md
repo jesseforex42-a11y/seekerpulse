@@ -13,8 +13,8 @@ SeekerPulse is a **100% native Kotlin + Jetpack Compose** Solana Mobile app and 
 | **Live Judge Telemetry Trace (`/api/judge-trace`)** | [seekerpulse-api.../api/judge-trace](https://seekerpulse-api-814530091538.us-west1.run.app/api/judge-trace) | Cache hit rate, upstream latency, Devnet RPC probe |
 | **Live Solana Trending Pools (`/api/solana/trending`)** | [seekerpulse-api.../trending?limit=10](https://seekerpulse-api-814530091538.us-west1.run.app/api/solana/trending?limit=10) | Live GeckoTerminal/CoinGecko + 6-factor risk JSON |
 | **Live Showcase & Demo Video Page** | [jesseforex42-a11y.github.io/seekerpulse/](https://jesseforex42-a11y.github.io/seekerpulse/) | GitHub Pages interactive preview + embedded 1080p MP4 |
-| **1080p Real-Emulator Demo Video (`MP4`)** | [seekerpulse_demo_1080p.mp4](https://jesseforex42-a11y.github.io/seekerpulse/seekerpulse_demo_1080p.mp4) | `1080×2400` H.264 `30 fps`, `43.47s`, `4.3 MB` |
-| **Automated Tests** | `npm --prefix backend test` & `./gradlew testDebugUnitTest` | **`33 / 33 PASS`** (`22` Node 22 + `11` Kotlin JUnit) |
+| **1080p Real-Emulator Demo Video (`MP4`)** | [seekerpulse_demo_1080p.mp4](https://jesseforex42-a11y.github.io/seekerpulse/seekerpulse_demo_1080p.mp4) | `1920×1080` H.264 `30 fps`, `83.80s`, `5.24 MB`, `-14.1 LUFS` |
+| **Automated Tests** | `npm --prefix backend test` & `./gradlew testDebugUnitTest` | **`36 / 36 PASS`** (`22` Node 22 + `14` Kotlin JUnit) |
 
 ## Real Android Emulator Screenshots (`1080×2400`)
 

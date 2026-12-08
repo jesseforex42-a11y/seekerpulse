@@ -76,6 +76,10 @@ fun TokenInspectorContent(
     }
 
     val accent = riskColor(token.riskLevel)
+    val safeSymbol = RiskScorer.sanitizeDisplayText(token.symbol).ifBlank { "TKN" }
+    val safePair = RiskScorer.sanitizeDisplayText(token.pairName)
+    val safeDex = RiskScorer.sanitizeDisplayText(token.dexName).ifBlank { "SOLANA" }
+    val safeMint = RiskScorer.sanitizeDisplayText(token.baseMint)
 
     Column(
         modifier = modifier
@@ -92,19 +96,19 @@ fun TokenInspectorContent(
         ) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    text = "${token.symbol} Risk Inspector",
+                    text = "$safeSymbol Risk Inspector",
                     color = SeekerColors.TextPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 20.sp
                 )
                 Text(
-                    text = "${token.pairName} • ${token.dexName.uppercase()}",
+                    text = "$safePair • ${safeDex.uppercase()}",
                     color = SeekerColors.TextSecondary,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp
                 )
                 Text(
-                    text = "Mint: ${token.baseMint}",
+                    text = "Mint: $safeMint",
                     color = SeekerColors.TextMuted,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 10.sp,

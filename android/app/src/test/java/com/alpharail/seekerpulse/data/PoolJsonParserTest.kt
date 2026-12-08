@@ -116,4 +116,31 @@ class PoolJsonParserTest {
         assertEquals(1765000100L, candles[0].timestampSec)
         assertEquals(0.043, candles[1].close, 1e-6)
     }
+
+    @Test
+    fun `sanitizes Unicode BiDi override chars in untrusted token metadata`() {
+        val spoofedJson = """
+        {
+          "pools": [
+            {
+              "poolAddress": "PoolSpoof1111111111111111111111111111111111",
+              "name": "\u202EDELTA\u202C / SOL",
+              "dex": "\u200Fpumpswap\u2066",
+              "baseToken": {
+                "address": "MintSpoof1111111111111111111111111111111111",
+                "symbol": "\u202EDELTA"
+              },
+              "metrics": { "priceUsd": 0.01, "reserveUsd": 5000.0 }
+            }
+          ]
+        }
+        """.trimIndent()
+
+        val pools = PoolJsonParser.parsePoolListResponse(spoofedJson)
+        assertEquals(1, pools.size)
+        val p = pools.first()
+        assertEquals("DELTA", p.symbol)
+        assertEquals("DELTA / SOL", p.pairName)
+        assertEquals("pumpswap", p.dexName)
+    }
 }

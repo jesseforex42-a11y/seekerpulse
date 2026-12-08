@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.sp
 import com.alpharail.seekerpulse.BuildConfig
 import com.alpharail.seekerpulse.SeekerPulseUiState
 import com.alpharail.seekerpulse.model.WatchlistAlert
+import com.alpharail.seekerpulse.risk.RiskScorer
 import com.alpharail.seekerpulse.solana.SolanaTxBuilder
 import com.alpharail.seekerpulse.ui.theme.SeekerColors
 import java.util.Locale
@@ -260,7 +261,7 @@ fun WalletScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "${rec.symbol} • RISK ${rec.riskScore}/100",
+                                text = "${RiskScorer.sanitizeDisplayText(rec.symbol)} • RISK ${rec.riskScore}/100",
                                 color = SeekerColors.TextPrimary,
                                 fontWeight = FontWeight.SemiBold,
                                 fontSize = 13.sp
@@ -382,14 +383,16 @@ private fun WatchlistRow(alert: WatchlistAlert, onRemove: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column {
+            val safeAlertSym = RiskScorer.sanitizeDisplayText(alert.symbol).ifBlank { "TKN" }
+            val safeAlertMint = RiskScorer.sanitizeDisplayText(alert.baseMint)
             Text(
-                text = "${alert.symbol}  •  Alert >= ${alert.thresholdScore}/100",
+                text = "$safeAlertSym  •  Alert >= ${alert.thresholdScore}/100",
                 color = SeekerColors.TextPrimary,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = 13.sp
             )
             Text(
-                text = "Last score: ${alert.lastKnownScore}/100 • ${alert.baseMint.take(8)}…",
+                text = "Last score: ${alert.lastKnownScore}/100 • ${safeAlertMint.take(8)}…",
                 color = SeekerColors.TextMuted,
                 fontFamily = FontFamily.Monospace,
                 fontSize = 10.sp

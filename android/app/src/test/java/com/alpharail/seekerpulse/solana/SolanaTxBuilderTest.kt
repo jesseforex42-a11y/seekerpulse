@@ -54,11 +54,17 @@ class SolanaTxBuilderTest {
 
     @Test
     fun `builds sanitized memo payload and Solscan devnet URL`() {
-        val memo = SolanaTxBuilder.buildMemoPayload(142, "BAD|SYM", "Mint123456789")
+        val memo = SolanaTxBuilder.buildMemoPayload(142, "\u202EBAD|SYM", "Mint123456789")
         assertTrue(memo.startsWith("SeekerPulse|RISK:100|BAD/SYM|Mint123456789"))
         assertEquals(
             "https://solscan.io/tx/5abcSig?cluster=devnet",
             SolanaTxBuilder.solscanDevnetTxUrl("5abcSig")
         )
+    }
+
+    @Test
+    fun `uses canonical Seeker Genesis Token collection address`() {
+        assertEquals("GT22s89nU4iWFkNXj1Bw6uYhJJWDRPpShHt4Bk8f99Te", SolanaTxBuilder.SGT_COLLECTION_HINT)
+        assertEquals("SKRbvo6Gf7GondiT3BbTfuRDPqLWei4j2Qy2NPGZhW3", SolanaTxBuilder.SKR_MINT_MAINNET)
     }
 }

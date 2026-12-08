@@ -226,6 +226,10 @@ fun RadarScreen(
 
 @Composable
 private fun PoolTokenCard(pool: PoolToken, onClick: () -> Unit) {
+    val safeSymbol = RiskScorer.sanitizeDisplayText(pool.symbol).ifBlank { "TKN" }
+    val safeDex = RiskScorer.sanitizeDisplayText(pool.dexName).ifBlank { "SOLANA" }
+    val safePair = RiskScorer.sanitizeDisplayText(pool.pairName)
+    val safeMint = RiskScorer.sanitizeDisplayText(pool.baseMint)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -246,7 +250,7 @@ private fun PoolTokenCard(pool: PoolToken, onClick: () -> Unit) {
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     Text(
-                        text = pool.symbol,
+                        text = safeSymbol,
                         color = SeekerColors.TextPrimary,
                         fontWeight = FontWeight.Bold,
                         fontSize = 16.sp,
@@ -254,7 +258,7 @@ private fun PoolTokenCard(pool: PoolToken, onClick: () -> Unit) {
                         overflow = TextOverflow.Ellipsis
                     )
                     Text(
-                        text = pool.dexName.uppercase(),
+                        text = safeDex.uppercase(),
                         color = SeekerColors.SeekerCyan,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 10.sp,
@@ -264,7 +268,7 @@ private fun PoolTokenCard(pool: PoolToken, onClick: () -> Unit) {
                     )
                 }
                 Text(
-                    text = "${pool.pairName}  •  ${pool.baseMint.take(6)}…${pool.baseMint.takeLast(4)}",
+                    text = "$safePair  •  ${safeMint.take(6)}…${safeMint.takeLast(4)}",
                     color = SeekerColors.TextMuted,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 11.sp,
