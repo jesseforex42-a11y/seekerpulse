@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeekerPulse — Live Solana Long-Tail Risk Radar for Seeker</title>
+  <meta name="description" content="100% native Kotlin Jetpack Compose + Solana MWA 2.0 mobile risk radar powered by CoinGecko Onchain Solana API." />
+  <style>
+    :root {
+      --bg: #070b12;
+      --surface: #0e1522;
+      --surface-2: #141e30;
+      --border: #23304a;
+      --text: #eef3fb;
+      --muted: #8ea0bd;
+      --mint: #00ffa3;
+      --violet: #9945ff;
+      --cyan: #38bdf8;
+      --amber: #f59e0b;
+      --red: #f43f5e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(153, 69, 255, 0.14), transparent 40%),
+                  radial-gradient(circle at 85% 15%, rgba(0, 255, 163, 0.10), transparent 35%),
+                  var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    a { color: var(--mint); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1180px; margin: 0 auto; padding: 32px 20px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; padding-bottom: 24px; border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: linear-gradient(135deg, var(--mint), var(--violet));
+      display: grid; place-items: center; font-weight: 800; color: #070b12; font-size: 18px;
+    }
+    .brand h1 { font-size: 1.25rem; letter-spacing: 0.04em; color: var(--mint); }
+    .brand span { display: block; font-size: 0.8rem; color: var(--muted); }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 10px; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px;
+      border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+      color: var(--text); font-size: 0.85rem; font-weight: 600;
+    }
+    .pill.primary {
+      background: linear-gradient(135deg, var(--mint), #10b981);
+      color: #061018; border-color: transparent;
+    }
+    .pill.violet {
+      background: rgba(153, 69, 255, 0.16);
+      border-color: rgba(153, 69, 255, 0.5);
+      color: #e9d5ff;
+    }
+    .hero {
+      display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 36px;
+      align-items: center; padding: 40px 0;
+    }
+    @media (max-width: 900px) { .hero { grid-template-columns: 1fr; } }
+    .tag {
+      display: inline-block; padding: 4px 10px; border-radius: 6px;
+      background: rgba(0, 255, 163, 0.1); border: 1px solid rgba(0, 255, 163, 0.3);
+      color: var(--mint); font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em;
+      text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h2 { font-size: clamp(1.9rem, 4vw, 2.85rem); line-height: 1.15; margin-bottom: 16px; }
+    .hero p { color: var(--muted); font-size: 1.05rem; margin-bottom: 24px; max-width: 62ch; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px; margin-top: 16px;
+    }
+    .stat-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat-card .k { font-size: 0.74rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; }
+    .stat-card .v { font-size: 1.12rem; font-weight: 700; margin-top: 4px; color: var(--text); }
+    .phone-frame {
+      max-width: 310px; margin: 0 auto; padding: 10px; border-radius: 28px;
+      background: linear-gradient(160deg, #1e293b, #0b1120);
+      border: 1px solid #334155; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .phone-frame video {
+      width: 100%; display: block; border-radius: 20px; background: #000;
+    }
+    .phone-caption {
+      text-align: center; font-size: 0.78rem; color: var(--muted); margin-top: 10px;
+    }
+    section { margin-top: 48px; }
+    .section-head {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-bottom: 18px;
+    }
+    .section-head h3 { font-size: 1.35rem; }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface-2);
+      color: var(--text); padding: 8px 14px; border-radius: 8px; font-weight: 600; font-size: 0.85rem;
+    }
+    .btn:hover { border-color: var(--mint); color: var(--mint); }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px;
+    }
+    .trace-bar {
+      display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 16px;
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px;
+      margin-bottom: 16px; font-size: 0.85rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .trace-item strong { color: var(--mint); }
+    .pools-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 14px;
+    }
+    .pool-card {
+      background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .pool-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .pool-title { font-weight: 700; font-size: 1.02rem; }
+    .pool-sub { font-size: 0.78rem; color: var(--muted); font-family: ui-monospace, monospace; }
+    .risk-badge {
+      padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      border: 1px solid currentColor; white-space: nowrap;
+    }
+    .risk-LOW { color: var(--mint); background: rgba(0, 255, 163, 0.1); }
+    .risk-MEDIUM { color: var(--amber); background: rgba(245, 158, 11, 0.1); }
+    .risk-HIGH { color: #fb923c; background: rgba(251, 146, 60, 0.12); }
+    .risk-CRITICAL { color: var(--red); background: rgba(244, 63, 94, 0.12); }
+    .pool-metrics {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; font-size: 0.82rem;
+    }
+    .pool-metrics span { display: block; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; }
+    .shots-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;
+    }
+    @media (max-width: 900px) { .shots-grid { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .shots-grid { grid-template-columns: 1fr; } }
+    .shot-card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+      padding: 10px; text-align: center;
+    }
+    .shot-card img { width: 100%; border-radius: 10px; display: block; border: 1px solid #1e293b; }
+    .shot-card p { font-size: 0.82rem; color: var(--muted); margin-top: 8px; }
+    footer {
+      margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      color: var(--muted); font-size: 0.88rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">SP</div>
+        <div>
+          <h1>SEEKERPULSE</h1>
+          <span>Solana Mobile Seeker • Long-Tail Risk Radar</span>
+        </div>
+      </div>
+      <nav class="nav-links">
+        <a class="pill primary" href="https://github.com/jesseforex42-a11y/seekerpulse/releases/download/v1.0.0/seekerpulse-v1.0.0.apk">⬇ Download Signed APK (1.5 MB)</a>
+        <a class="pill violet" href="https://seekerpulse-api-814530091538.us-west1.run.app/api/judge-trace" target="_blank" rel="noopener">Live Judge Trace</a>
+        <a class="pill" href="https://github.com/jesseforex42-a11y/seekerpulse" target="_blank" rel="noopener">GitHub Repo</a>
+      </nav>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="tag">Long Tail Solana Hackathon — Seeker Mobile Apps</div>
+        <h2>Deterministic 6-Factor Rug &amp; Liquidity Radar for Solana Seeker</h2>
+        <p>
+          Built 100% natively in <strong>Kotlin + Jetpack Compose</strong> with official
+          <strong>Solana Mobile Wallet Adapter (MWA 2.0)</strong>, hardware <strong>Shake-to-Scan</strong>,
+          haptic danger alerts, Token-2022 <code>SGT</code> / <code>SKR</code> Seeker identity verification,
+          SPL Memo v2 Devnet risk attestations, and a live Node 22 Cloud Run proxy over the CoinGecko / GeckoTerminal Solana Onchain API.
+        </p>
+        <div class="cta-row">
+          <a class="pill primary" href="https://github.com/jesseforex42-a11y/seekerpulse/releases/download/v1.0.0/seekerpulse-v1.0.0.apk">Download v1.0.0 Signed APK</a>
+          <a class="pill" href="seekerpulse_demo_1080p.mp4" target="_blank" rel="noopener">Open 1080p Demo Video (MP4)</a>
+          <a class="pill" href="https://seekerpulse-api-814530091538.us-west1.run.app/health" target="_blank" rel="noopener">Cloud Run /health</a>
+        </div>
+        <div class="stats-grid">
+          <div class="stat-card"><div class="k">Mobile Stack</div><div class="v">Native Kotlin + Compose</div></div>
+          <div class="stat-card"><div class="k">Wallet Auth</div><div class="v">Solana MWA 2.0.3</div></div>
+          <div class="stat-card"><div class="k">Automated Tests</div><div class="v">33 / 33 PASS</div></div>
+          <div class="stat-card"><div class="k">APK Artifact</div><div class="v">1.5 MB R8 + v2 Signed</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="phone-frame">
+          <video controls autoplay muted loop playsinline preload="metadata" poster="screenshots/01_radar_live.png">
+            <source src="seekerpulse_demo_1080p.mp4" type="video/mp4" />
+            Your browser does not support HTML5 video.
+          </video>
+        </div>
+        <div class="phone-caption">Real Android Emulator capture • Live Cloud Run + Solana Fake Wallet v2.2.1</div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h3>Live Cloud Run Backend &amp; CoinGecko Solana Feed Preview</h3>
+        <button class="btn" id="refreshBtn" type="button">↻ Refresh Live Telemetry</button>
+      </div>
+      <div class="panel">
+        <div class="trace-bar" id="traceBar">
+          <span class="trace-item">Loading live <code>/api/judge-trace</code>…</span>
+        </div>
+        <div class="pools-grid" id="poolsGrid">
+          <div class="pool-card">Fetching live Solana trending pools from Cloud Run…</div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h3>Real Android Emulator Screenshots (1080×2400)</h3>
+      </div>
+      <div class="shots-grid">
+        <div class="shot-card">
+          <img src="screenshots/01_radar_live.png" alt="SeekerPulse Live Trending Radar" loading="lazy" />
+          <p><strong>01. Live Radar</strong> — Real-time trending Solana pools + Shake-to-Scan</p>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/02_token_inspector.png" alt="Token Risk Inspector and 24h OHLCV Chart" loading="lazy" />
+          <p><strong>02. Risk Inspector</strong> — Canvas 24h OHLCV + 6-Factor rug breakdown</p>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/03_new_pools.png" alt="New Launches Risk Feed" loading="lazy" />
+          <p><strong>03. New Launches</strong> — Early Pump.fun / DEX pools ranked by risk score</p>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/04_seeker_wallet.png" alt="Seeker Wallet MWA 2.0 and Devnet Attestations" loading="lazy" />
+          <p><strong>04. Seeker Wallet</strong> — MWA 2.0, SGT/SKR check &amp; Devnet Memo attestations</p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Built from scratch Dec 8, 2026 for the <strong>Long Tail Solana Hackathon — Seeker Mobile Apps</strong>.</div>
+      <div><strong>Data powered by <a href="https://www.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a></strong></div>
+    </footer>
+  </div>
+
+  <script>
+    const API_BASE = "https://seekerpulse-api-814530091538.us-west1.run.app";
+
+    function fmtUsd(val) {
+      const n = Number(val || 0);
+      if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+      if (n >= 1e3) return "$" + (n / 1e3).toFixed(1) + "K";
+      if (n >= 1) return "$" + n.toFixed(2);
+      if (n > 0) return "$" + n.toPrecision(3);
+      return "$0";
+    }
+
+    function escapeHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+
+    async function loadLivePreview() {
+      const traceBar = document.getElementById("traceBar");
+      const poolsGrid = document.getElementById("poolsGrid");
+      traceBar.innerHTML = '<span class="trace-item">Querying Cloud Run <code>/api/judge-trace</code> &amp; <code>/api/solana/trending?limit=6</code>…</span>';
+
+      try {
+        const [traceRes, trendingRes] = await Promise.all([
+          fetch(API_BASE + "/api/judge-trace"),
+          fetch(API_BASE + "/api/solana/trending?limit=6")
+        ]);
+        const trace = await traceRes.json();
+        const trending = await trendingRes.json();
+
+        const devnetSlot = trace?.solanaRpc?.devnetProbe?.lastValidBlockHeight ?? "n/a";
+        const hitRate = ((trace?.cache?.hitRate ?? 0) * 100).toFixed(1) + "%";
+        const mode = trace?.upstream?.coingeckoMode ?? trending?.mode ?? "public-geckoterminal";
+        const latency = trending?.upstreamLatencyMs ?? trace?.upstream?.lastLatencyMs ?? 0;
+
+        traceBar.innerHTML =
+          '<span class="trace-item">Mode: <strong>' + escapeHtml(mode) + '</strong></span>' +
+          '<span class="trace-item">Cache Status: <strong>' + escapeHtml(trending?.cacheStatus || "LIVE") + '</strong></span>' +
+          '<span class="trace-item">Cache Hit Rate: <strong>' + escapeHtml(hitRate) + '</strong></span>' +
+          '<span class="trace-item">Upstream Latency: <strong>' + escapeHtml(latency) + ' ms</strong></span>' +
+          '<span class="trace-item">Devnet BlockHeight: <strong>' + escapeHtml(devnetSlot) + '</strong></span>';
+
+        const pools = trending?.pools || [];
+        if (!pools.length) {
+          poolsGrid.innerHTML = '<div class="pool-card">No pools returned.</div>';
+          return;
+        }
+
+        poolsGrid.innerHTML = pools.map((p) => {
+          const tier = p?.risk?.tier || "MEDIUM";
+          const score = p?.risk?.score ?? 0;
+          const m = p?.metrics || {};
+          const chg24 = Number(m?.priceChangePct?.h24 || 0);
+          const chgSign = chg24 >= 0 ? "+" : "";
+          const buys = m?.transactions1h?.buys ?? 0;
+          const sells = m?.transactions1h?.sells ?? 0;
+          return (
+            '<div class="pool-card">' +
+              '<div class="pool-top">' +
+                '<div>' +
+                  '<div class="pool-title">' + escapeHtml(p?.baseToken?.symbol || p.name) + ' <span style="color:var(--muted);font-weight:500;font-size:0.8rem">(' + escapeHtml(p.dex) + ')</span></div>' +
+                  '<div class="pool-sub">' + escapeHtml(p.name) + '</div>' +
+                '</div>' +
+                '<span class="risk-badge risk-' + escapeHtml(tier) + '">' + escapeHtml(score) + ' ' + escapeHtml(tier) + '</span>' +
+              '</div>' +
+              '<div class="pool-metrics">' +
+                '<div><span>Price</span><strong>' + escapeHtml(fmtUsd(m.priceUsd)) + '</strong></div>' +
+                '<div><span>Liquidity</span><strong>' + escapeHtml(fmtUsd(m.reserveUsd)) + '</strong></div>' +
+                '<div><span>24h Change</span><strong style="color:' + (chg24 >= 0 ? "var(--mint)" : "var(--red)") + '">' + chgSign + chg24.toFixed(1) + '%</strong></div>' +
+              '</div>' +
+              '<div class="pool-sub">1h Order Flow: ' + buys + ' buys / ' + sells + ' sells</div>' +
+            '</div>'
+          );
+        }).join("");
+      } catch (err) {
+        traceBar.innerHTML = '<span class="trace-item" style="color:var(--red)">Live fetch failed: ' + escapeHtml(err.message) + '</span>';
+      }
+    }
+
+    document.getElementById("refreshBtn").addEventListener("click", loadLivePreview);
+    loadLivePreview();
+  </script>
+</body>
+</html>
