@@ -1,0 +1,15 @@
+{
+  "name": "seekerpulse-backend",
+  "version": "1.0.0",
+  "description": "Zero-bloat Node.js 22 API proxy & deterministic Solana long-tail risk engine for SeekerPulse Mobile.",
+  "type": "module",
+  "main": "src/server.mjs",
+  "scripts": {
+    "start": "node src/server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "license": "MIT"
+}
