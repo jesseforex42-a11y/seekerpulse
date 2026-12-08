@@ -233,8 +233,6 @@ export function createCoinGeckoClient(options = {}) {
         `token:${address}`,
         `/tokens/${encodeURIComponent(address)}?include=top_pools`,
         () => {
-          const snapPool = findPoolInSnapshot(snapshot, address);
-          if (snapPool) return null;
           if (snapshot?.sampleToken?.data?.attributes?.address === address) return snapshot.sampleToken;
           return null;
         },
@@ -249,10 +247,25 @@ export function createCoinGeckoClient(options = {}) {
           null;
       }
     } catch {
-      // Fall through to pool lookup
+      // Fall through to pool / cached lookup
     }
 
-    // 2. If not a token mint (or token lookup yielded no pool), try direct pool endpoint
+    // 2. Check live in-memory cached trending/newPools before firing another upstream request if baseToken matched
+    if (!selectedPoolRaw) {
+      const cachedMatch = findPoolInCache(cache, address);
+      if (cachedMatch) {
+        resolvedType = cachedMatch.matchedBy;
+        selectedPoolRaw = cachedMatch.data;
+        includedList = cachedMatch.included;
+        metaSource = {
+          cacheStatus: 'CACHE_POOL_LOOKUP',
+          fetchedAt: new Date(cachedMatch.fetchedAt).toISOString(),
+          upstreamLatencyMs: 0,
+        };
+      }
+    }
+
+    // 3. Try direct pool endpoint
     if (!selectedPoolRaw) {
       try {
         const poolRes = await fetchJsonWithFallback(
@@ -261,7 +274,7 @@ export function createCoinGeckoClient(options = {}) {
           () => findPoolInSnapshot(snapshot, address),
         );
         if (poolRes?.data?.data?.attributes) {
-          resolvedType = 'pool';
+          resolvedType = poolRes.data.matchedBy || 'pool';
           metaSource = poolRes;
           selectedPoolRaw = poolRes.data.data;
           includedList = poolRes.data.included || [];
@@ -364,19 +377,37 @@ export function createCoinGeckoClient(options = {}) {
   };
 }
 
+function matchPoolInBundle(bundle, address) {
+  if (!bundle?.data) return null;
+  for (const p of bundle.data) {
+    if (p.attributes?.address === address) {
+      return { data: p, included: bundle.included || [], matchedBy: 'pool' };
+    }
+    const baseId = p.relationships?.base_token?.data?.id;
+    if (baseId === `solana_${address}` || baseId === address) {
+      return { data: p, included: bundle.included || [], matchedBy: 'token' };
+    }
+  }
+  return null;
+}
+
+function findPoolInCache(cache, address) {
+  for (const key of ['trending_pools', 'new_pools']) {
+    const entry = cache.get(key);
+    if (!entry) continue;
+    const hit = matchPoolInBundle(entry.data, address);
+    if (hit) {
+      return { ...hit, fetchedAt: entry.fetchedAt };
+    }
+  }
+  return null;
+}
+
 function findPoolInSnapshot(snapshot, address) {
   if (!snapshot) return null;
   for (const listKey of ['trending', 'newPools']) {
-    const bundle = snapshot[listKey];
-    if (!bundle?.data) continue;
-    const match = bundle.data.find((p) => {
-      if (p.attributes?.address === address) return true;
-      const baseId = p.relationships?.base_token?.data?.id;
-      return baseId === `solana_${address}` || baseId === address;
-    });
-    if (match) {
-      return { data: match, included: bundle.included || [] };
-    }
+    const hit = matchPoolInBundle(snapshot[listKey], address);
+    if (hit) return hit;
   }
   return null;
 }
